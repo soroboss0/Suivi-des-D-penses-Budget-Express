@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Suivi des Dépenses & Budget Express</title>
+  <style>
+    :root {
+      --navy-950: #020617;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --header-h: 64px;
+      --nav-h: 70px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--navy-900);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    /* En-tête fixe */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: var(--white);
+      border-bottom: 2px solid var(--amber);
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(5, 150, 105, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--slate-300);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-header-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.7);
+      background: rgba(5, 150, 105, 0.9);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-header-wa:active {
+      transform: scale(0.96);
+    }
+
+    /* Conteneur principal */
+    .app-main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: calc(var(--header-h) + 14px) 12px calc(var(--nav-h) + 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cartes générales */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-bottom: 3px;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-bottom: 12px;
+    }
+
+    /* Tableau de bord */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.dark {
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: var(--white);
+      border-color: var(--navy-700);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-500);
+    }
+
+    .kpi-card.dark .kpi-label {
+      color: var(--slate-300);
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--navy-900);
+      word-break: break-word;
+    }
+
+    .kpi-card.dark .kpi-value {
+      color: var(--amber);
+    }
+
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .kpi-card.dark .kpi-meta {
+      color: var(--slate-300);
+    }
+
+    /* Barre de budget */
+    .budget-box {
+      margin-top: 10px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .budget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .budget-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-ok { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber-dark); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-slate { background: var(--slate-100); color: var(--navy-700); }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+
+    .budget-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 6px;
+      gap: 8px;
+    }
+
+    /* Canaux de paiement */
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .channels-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .kpi-value { font-size: 22px; }
+    }
+
+    .channel-chip {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+    }
+
+    .channel-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+    }
+
+    .channel-amount {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-top: 2px;
+    }
+
+    /* Formulaires */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two-cols {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-800);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--navy-900);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--emerald);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+    }
+
+    .field input.amount-input {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-block { width: 100%; }
+    .btn-emerald { background: var(--emerald); color: var(--white); }
+    .btn-emerald:hover { background: var(--emerald-dark); }
+    .btn-navy { background: var(--navy-900); color: var(--white); }
+    .btn-amber { background: var(--amber); color: var(--navy-900); }
+    .btn-danger { background: var(--danger); color: var(--white); }
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy-800);
+      border: 1px solid var(--slate-300);
+    }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Liste Budget par catégorie */
+    .budget-item {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .budget-item:last-child { border-bottom: none; }
+    .budget-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .budget-cat-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+    .budget-cat-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-800);
+      white-space: nowrap;
+    }
+    .budget-cat-pct {
+      font-size: 11px;
+      color: var(--slate-500);
+      font-weight: 700;
+    }
+
+    /* Top dépenses */
+    .top-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .rank-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--navy-900);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Historique */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) {
+      .filters-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+    }
+
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-card {
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--navy-800);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .expense-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .expense-benef {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .expense-note {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .expense-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--slate-500);
+      align-items: center;
+    }
+
+    .expense-amount {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy-900);
+      white-space: nowrap;
+    }
+
+    .expense-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--slate-200);
+      justify-content: flex-end;
+    }
+
+    /* État vide */
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      border: 2px dashed var(--slate-200);
+      border-radius: var(--radius-md);
+      color: var(--slate-500);
+      font-size: 13px;
+    }
+
+    /* Interrupteur PIN */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    /* QR & Export */
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    .qr-frame {
+      background: var(--white);
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid var(--navy-900);
+      display: inline-flex;
+    }
+    .guide-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .guide-steps li {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--navy-700);
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy-900);
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Navigation basse fixe */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: var(--navy-900);
+      border-top: 1px solid var(--navy-700);
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .bottom-nav-inner {
+      max-width: 900px;
+      height: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--slate-400);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 2px;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--amber);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      background: var(--amber);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* Panneaux d'onglets */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--white);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 390px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      overflow-x: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title { font-size: 14px; font-weight: 800; color: var(--navy-900); }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--slate-200);
+      background: var(--white);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-body { padding: 16px; }
+    .modal-footer { padding: 0 16px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Ticket 80mm */
+    .ticket-paper {
+      border: 2px dashed var(--navy-700);
+      border-radius: 12px;
+      background: var(--slate-50);
+      padding: 14px;
+      font-size: 12px;
+    }
+    .ticket-head {
+      text-align: center;
+      border-bottom: 1px dashed var(--slate-400);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .ticket-head h4 { font-size: 15px; font-weight: 800; color: var(--navy-900); }
+    .ticket-head p { font-size: 11px; color: var(--slate-500); }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ticket-row span:first-child { color: var(--slate-500); }
+    .ticket-row span:last-child { font-weight: 700; text-align: right; color: var(--navy-900); }
+    .ticket-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px dashed var(--navy-700);
+      margin-top: 10px;
+      padding-top: 10px;
+      font-weight: 800;
+    }
+    .ticket-total strong { font-size: 18px; color: var(--navy-900); }
+    .ticket-sign {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 16px;
+      font-size: 10px;
+      color: var(--slate-500);
+      text-align: center;
+    }
+    .ticket-sign div {
+      flex: 1;
+      border-top: 1px solid var(--slate-400);
+      padding-top: 4px;
+    }
+
+    /* Toasts */
+    .toast-wrap {
+      position: fixed;
+      top: calc(var(--header-h) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: 92%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      background: var(--navy-900);
+      transition: opacity 0.25s ease;
+    }
+    .toast.success { background: var(--emerald-dark); }
+    .toast.error { background: var(--danger); }
+    .toast.warn { background: var(--amber-dark); }
+
+    .hidden { display: none !important; }
+
+    /* Impression ticket 80mm */
+    @media print {
+      body * { visibility: hidden; }
+      #voucherPrintArea, #voucherPrintArea * { visibility: visible; }
+      #voucherPrintArea {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        padding: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .ticket-paper {
+        width: 78mm;
+        border: 1px dashed #000000;
+        background: #ffffff;
+        color: #000000;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Notifications Toast -->
+  <div id="toastWrap" class="toast-wrap no-print" aria-live="polite"></div>
+
+  <!-- En-tête fixe -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+            <line x1="7" y1="15" x2="12" y2="15" stroke="#ffffff"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="headerCompanyName" class="brand-title">PME Horizon CI</h1>
+          <p id="headerCompanyMeta" class="brand-sub">Abidjan, Cocody • Hors ligne</p>
+        </div>
+      </div>
+
+      <button id="headerReportBtn" type="button" class="btn-header-wa" title="Envoyer le rapport sur WhatsApp">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        <span>Rapport WA</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="app-main no-print">
+
+    <!-- Tableau de bord permanent -->
+    <section aria-label="Tableau de bord">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Dépenses du jour</div>
+          <div id="kpiTodayTotal" class="kpi-value">0 FCFA</div>
+          <div id="kpiTodayCount" class="kpi-meta">0 décaissement(s)</div>
+        </div>
+        <div class="kpi-card dark">
+          <div class="kpi-label">Dépenses du mois</div>
+          <div id="kpiMonthTotal" class="kpi-value">0 FCFA</div>
+          <div id="kpiMonthCount" class="kpi-meta">0 pièce(s) ce mois</div>
+        </div>
+      </div>
+
+      <!-- Budget mensuel & barre dynamique -->
+      <div class="budget-box">
+        <div class="budget-header">
+          <span class="budget-title">Budget mensuel consommé</span>
+          <span id="budgetBadge" class="badge badge-ok">0 %</span>
+        </div>
+        <div class="progress-track">
+          <div id="budgetBarFill" class="progress-fill"></div>
+        </div>
+        <div class="budget-foot">
+          <span id="budgetConsumedText">0 FCFA dépensés</span>
+          <span id="budgetLimitText">Plafond : 0 FCFA</span>
+        </div>
+      </div>
+
+      <!-- Détail par canal -->
+      <div class="card" style="margin-top: 10px; padding: 12px;">
+        <div class="kpi-label" style="margin-bottom: 4px;">Dépenses du mois par canal de paiement</div>
+        <div id="channelsGrid" class="channels-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ ONGLET 1 : AJOUTER ============ -->
+    <section id="tab-add" class="tab-panel active">
+      <div class="card">
+        <h2 class="section-title">Enregistrer une dépense</h2>
+        <p class="section-desc">Le Bon de Décaissement / Justificatif (ticket 80 mm) s'ouvre automatiquement.</p>
+
+        <form id="expenseForm" class="form-grid two-cols">
+          <div class="field">
+            <label for="expCategory">Catégorie *</label>
+            <select id="expCategory" required></select>
+          </div>
+
+          <div class="field">
+            <label for="expDate">Date *</label>
+            <input id="expDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label for="expBeneficiary">Bénéficiaire / Fournisseur *</label>
+            <input id="expBeneficiary" type="text" required placeholder="Ex: CIE, Grossiste Adjamé..." />
+          </div>
+
+          <div class="field">
+            <label id="expAmountLabel" for="expAmount">Montant (FCFA) *</label>
+            <input id="expAmount" class="amount-input" type="number" min="1" step="1" required placeholder="Ex: 25000" />
+          </div>
+
+          <div class="field">
+            <label for="expMethod">Moyen de paiement *</label>
+            <select id="expMethod" required></select>
+          </div>
+
+          <div class="field">
+            <label for="expRef">N° Pièce / Facture (optionnel)</label>
+            <input id="expRef" type="text" placeholder="Ex: FACT-2026-041" />
+          </div>
+
+          <div class="field span-2">
+            <label for="expNote">Note / Motif *</label>
+            <input id="expNote" type="text" required placeholder="Ex: Paiement facture électricité magasin principal" />
+          </div>
+
+          <div class="span-2">
+            <button type="submit" class="btn btn-emerald btn-block">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Enregistrer & ouvrir le Bon de Décaissement</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ ONGLET 2 : BUDGET ============ -->
+    <section id="tab-budget" class="tab-panel">
+      <div class="card" style="margin-bottom: 12px;">
+        <h2 class="section-title">Répartition par catégorie (mois en cours)</h2>
+        <p class="section-desc">Visualisez la part de chaque poste dans vos dépenses mensuelles.</p>
+        <div id="budgetCategoriesList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Top des postes de dépenses</h2>
+        <p class="section-desc">Les 3 catégories les plus lourdes ce mois-ci.</p>
+        <div id="topCategoriesList" class="top-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ ONGLET 3 : HISTORIQUE ============ -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">Historique & Bons de Décaissement</h2>
+        <p class="section-desc">Recherchez, filtrez, imprimez (80 mm) ou supprimez une dépense.</p>
+
+        <div class="filters-grid">
+          <div class="field">
+            <input id="histSearch" type="search" placeholder="Rechercher fournisseur, motif, n°..." />
+          </div>
+          <div class="field">
+            <select id="histCategoryFilter"></select>
+          </div>
+          <div class="field">
+            <select id="histMethodFilter"></select>
+          </div>
+        </div>
+
+        <div id="historyList" class="expense-list"></div>
+        <div id="historyEmpty" class="empty-state hidden">
+          Aucune dépense trouvée pour ces critères.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ONGLET 4 : RÉGLAGES ============ -->
+    <section id="tab-settings" class="tab-panel">
+      <!-- Verrouillage PIN -->
+      <div id="settingsLockCard" class="card hidden" style="text-align: center; padding: 26px 18px;">
+        <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--navy-900); color: var(--amber); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h2 class="section-title">Réglages verrouillés</h2>
+        <p class="section-desc">Saisissez le code PIN gérant pour modifier les paramètres.</p>
+        <form id="unlockPinForm" style="max-width: 240px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;">
+          <div class="field">
+            <input id="unlockPinInput" type="password" inputmode="numeric" required placeholder="Code PIN" style="text-align: center; letter-spacing: 4px; font-weight: 800;" />
+          </div>
+          <button type="submit" class="btn btn-navy btn-block">Déverrouiller</button>
+        </form>
+      </div>
+
+      <div id="settingsUnlockedWrap" class="card">
+        <h2 class="section-title">Réglages de l'entreprise</h2>
+        <p class="section-desc">Sauvegarde automatique hors ligne sur cet appareil.</p>
+
+        <div class="form-grid two-cols" style="margin-bottom: 16px;">
+          <div class="field">
+            <label for="cfgName">Nom de l'entreprise</label>
+            <input id="cfgName" type="text" />
+          </div>
+          <div class="field">
+            <label for="cfgCity">Ville / Quartier</label>
+            <input id="cfgCity" type="text" />
+          </div>
+          <div class="field">
+            <label for="cfgCurrency">Devise</label>
+            <input id="cfgCurrency" type="text" />
+          </div>
+          <div class="field">
+            <label for="cfgSlogan">Slogan / Activité</label>
+            <input id="cfgSlogan" type="text" />
+          </div>
+          <div class="field">
+            <label for="cfgBudget">Budget mensuel plafond</label>
+            <input id="cfgBudget" type="number" min="0" step="1000" />
+          </div>
+          <div class="field">
+            <label for="cfgManagerWa">WhatsApp gérant / comptable</label>
+            <input id="cfgManagerWa" type="tel" placeholder="Ex: 0749850696" />
+          </div>
+        </div>
+
+        <!-- Code PIN Gérant -->
+        <div style="border-top: 1px solid var(--slate-200); padding-top: 14px; margin-bottom: 16px;">
+          <h3 class="section-title" style="font-size: 14px; margin-bottom: 8px;">Protection par code PIN gérant</h3>
+          <div class="toggle-row" style="margin-bottom: 10px;">
+            <span style="font-size: 12px; font-weight: 700;">Verrouiller Réglages, suppression & remise à zéro</span>
+            <input id="cfgPinEnabled" type="checkbox" />
+          </div>
+          <form id="pinSaveForm" class="form-grid two-cols">
+            <div class="field">
+              <input id="cfgNewPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Nouveau PIN (4-8 chiffres)" />
+            </div>
+            <div class="field">
+              <input id="cfgConfirmPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Confirmer le PIN" />
+            </div>
+            <div class="span-2 btn-row">
+              <button type="submit" class="btn btn-navy btn-sm">Enregistrer le PIN</button>
+              <button id="disablePinBtn" type="button" class="btn btn-outline btn-sm">Désactiver le PIN</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Maintenance -->
+        <div style="border-top: 1px solid var(--slate-200); padding-top: 14px;">
+          <h3 class="section-title" style="font-size: 14px; margin-bottom: 8px;">Maintenance & livraison client</h3>
+          <div class="btn-row">
+            <button id="loadDemoBtn" type="button" class="btn btn-outline" style="flex: 1;">Charger données de démo</button>
+            <button id="openResetModalBtn" type="button" class="btn btn-danger-soft" style="flex: 1;">Remise à zéro complète</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ONGLET 5 : EXPORT & APK ============ -->
+    <section id="tab-export" class="tab-panel">
+      <div class="card" style="margin-bottom: 12px;">
+        <h2 class="section-title">Exports & Sauvegarde comptable</h2>
+        <p class="section-desc">Téléchargez l'application complète ou exportez vos données pour la comptabilité (Excel / backup).</p>
+
+        <div class="btn-row" style="flex-direction: column;">
+          <button id="downloadHtmlBtn" type="button" class="btn btn-navy btn-block">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Télécharger l'application (.html)</span>
+          </button>
+
+          <div class="btn-row">
+            <button id="exportCsvBtn" type="button" class="btn btn-amber" style="flex: 1;">Exporter CSV (Excel)</button>
+            <button id="exportJsonBtn" type="button" class="btn btn-emerald" style="flex: 1;">Exporter JSON</button>
+          </div>
+
+          <label class="btn btn-outline btn-block" style="cursor: pointer;">
+            <span>Importer sauvegarde (.json)</span>
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Partage APK Android & QR Code</h2>
+        <p class="section-desc">Renseignez votre lien APK pour générer un QR code SVG hors ligne et faciliter l'installation.</p>
+
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="apkUrlInput">Lien direct de l'APK Android</label>
+          <input id="apkUrlInput" type="url" placeholder="https://github.com/soroboss0/.../depenses.apk" />
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 14px;">
+          <button id="openApkBtn" type="button" class="btn btn-emerald" style="flex: 1;">Ouvrir / Télécharger APK</button>
+          <button id="copyShareLinkBtn" type="button" class="btn btn-outline" style="flex: 1;">Copier le lien</button>
+        </div>
+
+        <div class="qr-box">
+          <div class="qr-frame">
+            <svg id="qrSvg" width="150" height="150" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="QR Code de partage"></svg>
+          </div>
+          <div id="qrUrlLabel" style="font-size: 11px; color: var(--slate-500); word-break: break-all;"></div>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <h3 class="section-title" style="font-size: 13px;">Guide rapide d'installation Android</h3>
+          <ol class="guide-steps">
+            <li><span class="step-num">1</span><span>Téléchargez le fichier <strong>.apk</strong> depuis le bouton ci-dessus ou via le lien partagé.</span></li>
+            <li><span class="step-num">2</span><span>Ouvrez le fichier et autorisez <strong>« Sources inconnues »</strong> si Android le demande.</span></li>
+            <li><span class="step-num">3</span><span>Installez l'appli, allez dans <strong>Réglages</strong> pour personnaliser le nom, le budget mensuel et le WhatsApp gérant.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navigation basse fixe (5 onglets) -->
+  <nav class="bottom-nav no-print" aria-label="Navigation principale">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="add">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+        <span>Ajouter</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="budget">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+        <span>Budget</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="14" y2="17"></line></svg>
+        <span>Historique</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>Réglages</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="export">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============ MODALE : BON DE DÉCAISSEMENT (80MM) ============ -->
+  <div id="voucherModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header no-print">
+        <h3 class="modal-title">Bon de Décaissement (80 mm)</h3>
+        <button id="closeVoucherBtn" type="button" class="modal-close">✕</button>
+      </div>
+      <div id="voucherPrintArea" class="modal-body">
+        <div class="ticket-paper">
+          <div class="ticket-head">
+            <h4 id="vCompany">PME Horizon CI</h4>
+            <p id="vSlogan"></p>
+            <p id="vCity"></p>
+            <p style="margin-top: 6px; font-weight: 800; color: #0f172a;">BON DE DÉCAISSEMENT</p>
+          </div>
+          <div class="ticket-row"><span>N° Bon</span><span id="vId"></span></div>
+          <div class="ticket-row"><span>Date</span><span id="vDate"></span></div>
+          <div class="ticket-row"><span>Catégorie</span><span id="vCat"></span></div>
+          <div class="ticket-row"><span>Bénéficiaire</span><span id="vBenef"></span></div>
+          <div class="ticket-row"><span>Moyen</span><span id="vMethod"></span></div>
+          <div class="ticket-row"><span>N° Pièce</span><span id="vRef"></span></div>
+          <div class="ticket-row"><span>Motif</span><span id="vNote"></span></div>
+          <div class="ticket-total">
+            <span>MONTANT</span>
+            <strong id="vAmount"></strong>
+          </div>
+          <div class="ticket-sign">
+            <div>Caissier / Gérant</div>
+            <div>Bénéficiaire</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer no-print">
+        <button id="printVoucherBtn" type="button" class="btn btn-amber btn-sm" style="flex: 1;">Imprimer 80mm</button>
+        <button id="shareVoucherWaBtn" type="button" class="btn btn-emerald btn-sm" style="flex: 1;">WhatsApp</button>
+        <button id="copyVoucherBtn" type="button" class="btn btn-outline btn-sm" style="flex: 1;">Copier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODALE : CONFIRMATION SUPPRESSION ============ -->
+  <div id="deleteModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Supprimer cette dépense ?</h3>
+        <button id="closeDeleteBtn" type="button" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteSummaryText" style="font-size: 13px; color: var(--navy-700);"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" type="button" class="btn btn-outline" style="flex: 1;">Annuler</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger" style="flex: 1;">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODALE : REMISE À ZÉRO ============ -->
+  <div id="resetModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Remise à zéro complète</h3>
+        <button id="closeResetBtn" type="button" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--navy-700);">
+          Toutes les dépenses enregistrées seront effacées pour préparer un compte client propre. Les réglages d'entreprise restent conservés.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelResetBtn" type="button" class="btn btn-outline" style="flex: 1;">Annuler</button>
+        <button id="confirmResetBtn" type="button" class="btn btn-danger" style="flex: 1;">Tout effacer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODALE : VÉRIFICATION PIN ACTION ============ -->
+  <div id="pinActionModal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Validation PIN gérant</h3>
+        <button id="closePinActionBtn" type="button" class="modal-close">✕</button>
+      </div>
+      <form id="pinActionForm">
+        <div class="modal-body">
+          <p style="font-size: 12px; color: var(--slate-500); margin-bottom: 10px;">
+            Cette action est protégée. Veuillez saisir votre code PIN gérant.
+          </p>
+          <div class="field">
+            <input id="pinActionInput" type="password" inputmode="numeric" required placeholder="Code PIN" style="text-align: center; letter-spacing: 4px; font-weight: 800;" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-navy btn-block">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Clés de stockage hors ligne
+    const STORE_CFG = 'depenses_ent_v1_cfg';
+    const STORE_DATA = 'depenses_ent_v1_data';
+    const STORE_PIN = 'depenses_ent_v1_pin';
+
+    const CATEGORIES = [
+      'Loyer',
+      'Salaires',
+      'Marchandises/Stock',
+      'Transport',
+      'Électricité/Eau/Internet',
+      'Fournitures',
+      'Entretien',
+      'Taxes/Impôts',
+      'Divers'
+    ];
+
+    const METHODS = [
+      'Espèces',
+      'Wave',
+      'Orange Money',
+      'Trésor Money',
+      'Virement/Chèque'
+    ];
+
+    const DEFAULT_CFG = {
+      name: 'PME Horizon CI',
+      city: 'Abidjan, Cocody',
+      currency: 'FCFA',
+      slogan: 'Gestion commerciale & distribution',
+      monthlyBudget: 600000,
+      managerWa: '0749850696',
+      apkUrl: '',
+      pinEnabled: false
+    };
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function currentMonthISO() {
+      return todayISO().slice(0, 7);
+    }
+
+    function nowHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function demoData() {
+      const t = todayISO();
+      const ym = currentMonthISO();
+      return [
+        {
+          id: 'BD-1004',
+          date: t,
+          time: '09:20',
+          category: 'Marchandises/Stock',
+          beneficiary: 'Grossiste Adjamé',
+          amount: 185000,
+          method: 'Wave',
+          ref: 'FACT-884',
+          note: 'Approvisionnement stock boissons & denrées'
+        },
+        {
+          id: 'BD-1003',
+          date: t,
+          time: '11:05',
+          category: 'Transport',
+          beneficiary: 'Chauffeur Livraison',
+          amount: 15000,
+          method: 'Espèces',
+          ref: '',
+          note: 'Carburant & frais de livraison clients'
+        },
+        {
+          id: 'BD-1002',
+          date: `${ym}-05`,
+          time: '14:30',
+          category: 'Électricité/Eau/Internet',
+          beneficiary: 'CIE / SODECI',
+          amount: 62500,
+          method: 'Orange Money',
+          ref: 'CIE-0526',
+          note: 'Facture électricité et eau du local'
+        },
+        {
+          id: 'BD-1001',
+          date: `${ym}-02`,
+          time: '10:15',
+          category: 'Fournitures',
+          beneficiary: 'Librairie Plateau',
+          amount: 24000,
+          method: 'Trésor Money',
+          ref: 'BL-119',
+          note: 'Ramettes papier, encres et carnets de reçus'
+        },
+        {
+          id: 'BD-1000',
+          date: `${ym}-01`,
+          time: '08:45',
+          category: 'Loyer',
+          beneficiary: 'Agence Immobilière',
+          amount: 150000,
+          method: 'Virement/Chèque',
+          ref: 'LOY-2026',
+          note: 'Loyer mensuel boutique principale'
+        }
+      ];
+    }
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLS(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        showToast('Erreur de stockage local.', 'error');
+      }
+    }
+
+    async function hashSecret(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(str);
+        const dig = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(dig)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    // État
+    let cfg = { ...DEFAULT_CFG, ...readLS(STORE_CFG, {}) };
+    let expenses = readLS(STORE_DATA, null);
+    if (!Array.isArray(expenses)) {
+      expenses = demoData();
+      writeLS(STORE_DATA, expenses);
+    }
+
+    let settingsUnlocked = false;
+    let activeVoucher = null;
+    let pendingDeleteId = null;
+    let pendingPinCallback = null;
+
+    // Utilitaires
+    function fmt(val) {
+      return `${Number(val || 0).toLocaleString('fr-FR')} ${cfg.currency || 'FCFA'}`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function normWA(phone) {
+      const d = String(phone || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d.startsWith('225')) return d;
+      return d.length === 10 ? `225${d}` : d;
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function copyText(text, msg = 'Copié !') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg, 'success');
+      } catch {
+        showToast('Copie impossible.', 'error');
+      }
+      ta.remove();
+    }
+
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function isPinActive() {
+      return Boolean(cfg.pinEnabled && localStorage.getItem(STORE_PIN));
+    }
+
+    function requirePin(callback) {
+      if (!isPinActive()) {
+        callback();
+        return;
+      }
+      pendingPinCallback = callback;
+      document.getElementById('pinActionInput').value = '';
+      document.getElementById('pinActionModal').classList.add('open');
+      setTimeout(() => document.getElementById('pinActionInput').focus(), 100);
+    }
+
+    // Génération d'un QR code SVG minimal déterministe hors ligne
+    function renderQrSvg(text) {
+      const svg = document.getElementById('qrSvg');
+      const size = 21;
+      const cells = [];
+      let seed = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        seed ^= text.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      const drawFinder = (ox, oy) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            if (border || center) {
+              cells.push(`<rect x="${ox + c}" y="${oy + r}" width="1" height="1" fill="#0f172a"/>`);
+            }
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      const inFinder = (r, c) =>
+        (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+
+      let s = seed >>> 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (inFinder(r, c)) continue;
+          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+          if ((s & 1) === 1) {
+            cells.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`);
+          }
+        }
+      }
+
+      svg.innerHTML = `<rect width="21" height="21" fill="#ffffff"/>${cells.join('')}`;
+      document.getElementById('qrUrlLabel').textContent = text;
+    }
+
+    // Populate selects
+    function populateSelects() {
+      document.getElementById('expCategory').innerHTML =
+        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('expMethod').innerHTML =
+        METHODS.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      document.getElementById('histCategoryFilter').innerHTML =
+        `<option value="all">Catégorie : Toutes</option>` +
+        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('histMethodFilter').innerHTML =
+        `<option value="all">Paiement : Tous</option>` +
+        METHODS.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    // Rendus principaux
+    function renderHeaderAndDashboard() {
+      document.getElementById('headerCompanyName').textContent = cfg.name;
+      document.getElementById('headerCompanyMeta').textContent = `${cfg.city} • Hors ligne`;
+      document.getElementById('expAmountLabel').textContent = `Montant (${cfg.currency || 'FCFA'}) *`;
+
+      const t = todayISO();
+      const ym = currentMonthISO();
+      const todayRows = expenses.filter(e => e.date === t);
+      const monthRows = expenses.filter(e => String(e.date || '').startsWith(ym));
+
+      const sumToday = todayRows.reduce((s, e) => s + Number(e.amount), 0);
+      const sumMonth = monthRows.reduce((s, e) => s + Number(e.amount), 0);
+      const limit = Math.max(0, Number(cfg.monthlyBudget || 0));
+      const pct = limit > 0 ? Math.round((sumMonth / limit) * 100) : 0;
+
+      document.getElementById('kpiTodayTotal').textContent = fmt(sumToday);
+      document.getElementById('kpiTodayCount').textContent = `${todayRows.length} décaissement(s)`;
+      document.getElementById('kpiMonthTotal').textContent = fmt(sumMonth);
+      document.getElementById('kpiMonthCount').textContent = `${monthRows.length} pièce(s) ce mois`;
+
+      // Barre de progression budget
+      const fill = document.getElementById('budgetBarFill');
+      const badge = document.getElementById('budgetBadge');
+      fill.style.width = `${Math.min(pct, 100)}%`;
+
+      if (pct >= 100 && limit > 0) {
+        fill.style.background = '#dc2626';
+        badge.className = 'badge badge-danger';
+        badge.textContent = `ALERTE ${pct} % (Dépassé)`;
+      } else if (pct >= 80) {
+        fill.style.background = '#f59e0b';
+        badge.className = 'badge badge-warn';
+        badge.textContent = `Attention ${pct} %`;
+      } else {
+        fill.style.background = '#059669';
+        badge.className = 'badge badge-ok';
+        badge.textContent = limit > 0 ? `${pct} %` : 'Budget libre';
+      }
+
+      document.getElementById('budgetConsumedText').textContent = `${fmt(sumMonth)} dépensés`;
+      document.getElementById('budgetLimitText').textContent = `Plafond : ${fmt(limit)}`;
+
+      // Canaux de paiement
+      const chGrid = document.getElementById('channelsGrid');
+      chGrid.innerHTML = METHODS.map(m => {
+        const totalM = monthRows.filter(e => e.method === m).reduce((s, e) => s + Number(e.amount), 0);
+        return `
+          <div class="channel-chip">
+            <div class="channel-name">${m}</div>
+            <div class="channel-amount">${Number(totalM).toLocaleString('fr-FR')} ${cfg.currency || 'FCFA'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBudgetTab() {
+      const ym = currentMonthISO();
+      const monthRows = expenses.filter(e => String(e.date || '').startsWith(ym));
+      const totalMonth = monthRows.reduce((s, e) => s + Number(e.amount), 0);
+
+      const totals = CATEGORIES.map(cat => {
+        const amount = monthRows.filter(e => e.category === cat).reduce((s, e) => s + Number(e.amount), 0);
+        const pct = totalMonth > 0 ? Math.round((amount / totalMonth) * 100) : 0;
+        return { cat, amount, pct };
+      }).sort((a, b) => b.amount - a.amount);
+
+      const listEl = document.getElementById('budgetCategoriesList');
+      listEl.innerHTML = totals.map(item => `
+        <div class="budget-item">
+          <div class="budget-item-top">
+            <span class="budget-cat-name">${item.cat}</span>
+            <span class="budget-cat-val">${fmt(item.amount)} <span class="budget-cat-pct">(${item.pct}%)</span></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${item.pct}%; background: ${item.pct >= 40 ? '#f59e0b' : '#059669'};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const top3 = totals.filter(t => t.amount > 0).slice(0, 3);
+      const topEl = document.getElementById('topCategoriesList');
+      if (top3.length === 0) {
+        topEl.innerHTML = `<div class="empty-state">Aucune dépense ce mois-ci.</div>`;
+        return;
+      }
+      topEl.innerHTML = top3.map((t, idx) => `
+        <div class="top-row">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            <span class="rank-badge">${idx + 1}</span>
+            <div>
+              <div style="font-size: 13px; font-weight: 800;">${t.cat}</div>
+              <div style="font-size: 11px; color: var(--slate-500);">${t.pct} % du total mensuel</div>
+            </div>
+          </div>
+          <strong style="font-size: 14px; color: var(--navy-900); white-space: nowrap;">${fmt(t.amount)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderHistoryTab() {
+      const q = document.getElementById('histSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('histCategoryFilter').value;
+      const met = document.getElementById('histMethodFilter').value;
+
+      const filtered = expenses.filter(e => {
+        if (cat !== 'all' && e.category !== cat) return false;
+        if (met !== 'all' && e.method !== met) return false;
+        if (!q) return true;
+        return (
+          e.beneficiary.toLowerCase().includes(q) ||
+          e.note.toLowerCase().includes(q) ||
+          e.id.toLowerCase().includes(q) ||
+          (e.ref || '').toLowerCase().includes(q)
+        );
+      });
+
+      const list = document.getElementById('historyList');
+      const empty = document.getElementById('historyEmpty');
+      if (filtered.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = filtered.map(e => `
+        <article class="expense-card">
+          <div class="expense-top">
+            <div style="min-width: 0;">
+              <div class="expense-benef">${e.beneficiary}</div>
+              <div class="expense-note">${e.note}</div>
+              <div class="expense-meta">
+                <span class="badge badge-slate">${e.category}</span>
+                <span>${e.method}</span>
+                <span>• ${fmtDate(e.date)}</span>
+                ${e.ref ? `<span>• Réf: ${e.ref}</span>` : ''}
+              </div>
+            </div>
+            <div class="expense-amount">${fmt(e.amount)}</div>
+          </div>
+          <div class="expense-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-act="voucher" data-id="${e.id}">Bon / Imprimer</button>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-act="delete" data-id="${e.id}">Supprimer</button>
+          </div>
+        </article>
+      `).join('');
+
+      list.querySelectorAll('[data-act="voucher"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = expenses.find(x => x.id === btn.dataset.id);
+          if (item) openVoucher(item);
+        });
+      });
+
+      list.querySelectorAll('[data-act="delete"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = expenses.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          requirePin(() => {
+            pendingDeleteId = item.id;
+            document.getElementById('deleteSummaryText').textContent =
+              `Confirmer la suppression de "${item.note}" (${item.beneficiary} — ${fmt(item.amount)}) ?`;
+            document.getElementById('deleteModal').classList.add('open');
+          });
+        });
+      });
+    }
+
+    function populateSettingsForm() {
+      document.getElementById('cfgName').value = cfg.name;
+      document.getElementById('cfgCity').value = cfg.city;
+      document.getElementById('cfgCurrency').value = cfg.currency;
+      document.getElementById('cfgSlogan').value = cfg.slogan;
+      document.getElementById('cfgBudget').value = cfg.monthlyBudget;
+      document.getElementById('cfgManagerWa').value = cfg.managerWa;
+      document.getElementById('cfgPinEnabled').checked = isPinActive();
+    }
+
+    function updateSettingsLockUI() {
+      const locked = isPinActive() && !settingsUnlocked;
+      document.getElementById('settingsLockCard').classList.toggle('hidden', !locked);
+      document.getElementById('settingsUnlockedWrap').classList.toggle('hidden', locked);
+      if (!locked) populateSettingsForm();
+    }
+
+    function renderExportTab() {
+      const apk = (cfg.apkUrl || '').trim();
+      document.getElementById('apkUrlInput').value = apk;
+      renderQrSvg(apk || window.location.href);
+    }
+
+    function refreshAll() {
+      renderHeaderAndDashboard();
+      renderBudgetTab();
+      renderHistoryTab();
+      renderExportTab();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'settings') updateSettingsLockUI();
+      if (tab === 'export') renderExportTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Bon de décaissement
+    function voucherText(e) {
+      return [
+        `BON DE DÉCAISSEMENT — ${cfg.name}`,
+        `Ville : ${cfg.city}`,
+        `N° : ${e.id}`,
+        `Date : ${fmtDate(e.date)} ${e.time || ''}`,
+        `Catégorie : ${e.category}`,
+        `Bénéficiaire : ${e.beneficiary}`,
+        `Moyen : ${e.method}`,
+        e.ref ? `Pièce/Facture : ${e.ref}` : null,
+        `Motif : ${e.note}`,
+        `MONTANT : ${fmt(e.amount)}`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openVoucher(e) {
+      activeVoucher = e;
+      document.getElementById('vCompany').textContent = cfg.name;
+      document.getElementById('vSlogan').textContent = cfg.slogan;
+      document.getElementById('vCity').textContent = cfg.city;
+      document.getElementById('vId').textContent = e.id;
+      document.getElementById('vDate').textContent = `${fmtDate(e.date)} ${e.time || ''}`;
+      document.getElementById('vCat').textContent = e.category;
+      document.getElementById('vBenef').textContent = e.beneficiary;
+      document.getElementById('vMethod').textContent = e.method;
+      document.getElementById('vRef').textContent = e.ref || '—';
+      document.getElementById('vNote').textContent = e.note;
+      document.getElementById('vAmount').textContent = fmt(e.amount);
+      document.getElementById('voucherModal').classList.add('open');
+    }
+
+    // Rapport WhatsApp rapide
+    function sendQuickReportWA() {
+      const t = todayISO();
+      const ym = currentMonthISO();
+      const sumToday = expenses.filter(e => e.date === t).reduce((s, e) => s + Number(e.amount), 0);
+      const monthRows = expenses.filter(e => String(e.date || '').startsWith(ym));
+      const sumMonth = monthRows.reduce((s, e) => s + Number(e.amount), 0);
+      const limit = Number(cfg.monthlyBudget || 0);
+      const pct = limit > 0 ? Math.round((sumMonth / limit) * 100) : 0;
+
+      const text = [
+        `*RAPPORT DÉPENSES — ${cfg.name}*`,
+        `Date : ${fmtDate(t)}`,
+        `Dépenses du jour : ${fmt(sumToday)}`,
+        `Dépenses du mois : ${fmt(sumMonth)}`,
+        `Budget mensuel : ${fmt(limit)} (${pct} %)`,
+        '',
+        `*Détail par canal (mois) :*`,
+        ...METHODS.map(m => {
+          const val = monthRows.filter(e => e.method === m).reduce((s, e) => s + Number(e.amount), 0);
+          return `• ${m} : ${fmt(val)}`;
+        })
+      ].join('\n');
+
+      const wa = normWA(cfg.managerWa);
+      if (wa) {
+        window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      } else {
+        copyText(text, 'Rapport copié (numéro gérant non défini).');
+      }
+    }
+
+    // Initialisation & Événements
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSelects();
+      document.getElementById('expDate').value = todayISO();
+      refreshAll();
+
+      // Navigation basse
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Rapport WhatsApp en-tête
+      document.getElementById('headerReportBtn').addEventListener('click', sendQuickReportWA);
+
+      // Nouvelle dépense
+      document.getElementById('expenseForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const item = {
+          id: `BD-${String(Date.now()).slice(-4)}`,
+          date: document.getElementById('expDate').value || todayISO(),
+          time: nowHHMM(),
+          category: document.getElementById('expCategory').value,
+          beneficiary: document.getElementById('expBeneficiary').value.trim(),
+          amount: Number(document.getElementById('expAmount').value || 0),
+          method: document.getElementById('expMethod').value,
+          ref: document.getElementById('expRef').value.trim(),
+          note: document.getElementById('expNote').value.trim()
+        };
+
+        if (!item.beneficiary || !item.note || item.amount <= 0) {
+          showToast('Veuillez remplir les champs obligatoires.', 'error');
+          return;
+        }
+
+        expenses.unshift(item);
+        writeLS(STORE_DATA, expenses);
+        ev.target.reset();
+        document.getElementById('expDate').value = todayISO();
+        refreshAll();
+        showToast('Dépense enregistrée !', 'success');
+        openVoucher(item);
+      });
+
+      // Filtres historique
+      document.getElementById('histSearch').addEventListener('input', renderHistoryTab);
+      document.getElementById('histCategoryFilter').addEventListener('change', renderHistoryTab);
+      document.getElementById('histMethodFilter').addEventListener('change', renderHistoryTab);
+
+      // Réglages auto-sauvegardés
+      const cfgMap = [
+        ['cfgName', 'name'],
+        ['cfgCity', 'city'],
+        ['cfgCurrency', 'currency'],
+        ['cfgSlogan', 'slogan'],
+        ['cfgBudget', 'monthlyBudget'],
+        ['cfgManagerWa', 'managerWa']
+      ];
+      cfgMap.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', (ev) => {
+          cfg[key] = key === 'monthlyBudget' ? Number(ev.target.value || 0) : ev.target.value;
+          writeLS(STORE_CFG, cfg);
+          refreshAll();
+        });
+      });
+
+      // PIN réglages
+      document.getElementById('cfgPinEnabled').addEventListener('change', (ev) => {
+        if (ev.target.checked && !localStorage.getItem(STORE_PIN)) {
+          ev.target.checked = false;
+          showToast('Définissez d’abord un code PIN ci-dessous.', 'warn');
+          document.getElementById('cfgNewPin').focus();
+          return;
+        }
+        cfg.pinEnabled = ev.target.checked;
+        writeLS(STORE_CFG, cfg);
+        showToast(cfg.pinEnabled ? 'Protection PIN activée.' : 'Protection PIN désactivée.', 'info');
+      });
+
+      document.getElementById('pinSaveForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const p1 = document.getElementById('cfgNewPin').value.trim();
+        const p2 = document.getElementById('cfgConfirmPin').value.trim();
+        if (p1.length < 4 || p1.length > 8) return showToast('4 à 8 chiffres requis.', 'error');
+        if (p1 !== p2) return showToast('Les deux codes ne correspondent pas.', 'error');
+        localStorage.setItem(STORE_PIN, await hashSecret(p1));
+        cfg.pinEnabled = true;
+        settingsUnlocked = true;
+        writeLS(STORE_CFG, cfg);
+        document.getElementById('cfgPinEnabled').checked = true;
+        ev.target.reset();
+        showToast('Code PIN enregistré !', 'success');
+      });
+
+      document.getElementById('disablePinBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORE_PIN);
+        cfg.pinEnabled = false;
+        settingsUnlocked = true;
+        writeLS(STORE_CFG, cfg);
+        document.getElementById('cfgPinEnabled').checked = false;
+        showToast('Code PIN désactivé.', 'info');
+      });
+
+      document.getElementById('unlockPinForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const h = await hashSecret(document.getElementById('unlockPinInput').value.trim());
+        if (h === localStorage.getItem(STORE_PIN)) {
+          settingsUnlocked = true;
+          document.getElementById('unlockPinInput').value = '';
+          updateSettingsLockUI();
+          showToast('Réglages déverrouillés.', 'success');
+        } else {
+          showToast('Code PIN incorrect.', 'error');
+        }
+      });
+
+      // Démo & Remise à zéro
+      document.getElementById('loadDemoBtn').addEventListener('click', () => {
+        expenses = demoData();
+        writeLS(STORE_DATA, expenses);
+        refreshAll();
+        showToast('Données de démonstration chargées.', 'success');
+      });
+
+      document.getElementById('openResetModalBtn').addEventListener('click', () => {
+        requirePin(() => document.getElementById('resetModal').classList.add('open'));
+      });
+
+      // Export & APK
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('depenses-entreprise.html', html, 'text/html;charset=utf-8');
+        showToast('Fichier HTML téléchargé !', 'success');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const head = ['ID', 'Date', 'Heure', 'Categorie', 'Beneficiaire', 'Montant', 'Moyen', 'Reference', 'Motif'];
+        const rows = expenses.map(e => [
+          e.id, e.date, e.time || '',
+          `"${String(e.category).replace(/"/g, '""')}"`,
+          `"${String(e.beneficiary).replace(/"/g, '""')}"`,
+          e.amount, e.method,
+          `"${String(e.ref || '').replace(/"/g, '""')}"`,
+          `"${String(e.note).replace(/"/g, '""')}"`
+        ].join(';'));
+        downloadFile(`depenses-${todayISO()}.csv`, '\uFEFF' + [head.join(';'), ...rows].join('\r\n'), 'text/csv;charset=utf-8;');
+        showToast('Export CSV (Excel) prêt !', 'success');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), cfg, expenses }, null, 2);
+        downloadFile(`sauvegarde-depenses-${todayISO()}.json`, payload, 'application/json');
+        showToast('Sauvegarde JSON exportée !', 'success');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+        const file = ev.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed.cfg) cfg = { ...DEFAULT_CFG, ...parsed.cfg };
+            if (Array.isArray(parsed.expenses)) expenses = parsed.expenses;
+            writeLS(STORE_CFG, cfg);
+            writeLS(STORE_DATA, expenses);
+            refreshAll();
+            populateSettingsForm();
+            showToast('Sauvegarde importée !', 'success');
+          } catch {
+            showToast('Fichier JSON invalide.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('apkUrlInput').addEventListener('input', (ev) => {
+        cfg.apkUrl = ev.target.value.trim();
+        writeLS(STORE_CFG, cfg);
+        renderQrSvg(cfg.apkUrl || window.location.href);
+      });
+
+      document.getElementById('openApkBtn').addEventListener('click', () => {
+        if (!cfg.apkUrl) return showToast('Collez d’abord votre lien APK.', 'warn');
+        window.open(cfg.apkUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+        copyText(cfg.apkUrl || window.location.href, 'Lien copié !');
+      });
+
+      // Modale Bon de Décaissement
+      document.getElementById('closeVoucherBtn').addEventListener('click', () => {
+        document.getElementById('voucherModal').classList.remove('open');
+      });
+      document.getElementById('printVoucherBtn').addEventListener('click', () => window.print());
+      document.getElementById('shareVoucherWaBtn').addEventListener('click', () => {
+        if (!activeVoucher) return;
+        const msg = voucherText(activeVoucher);
+        const wa = normWA(cfg.managerWa);
+        window.open(
+          wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`,
+          '_blank', 'noopener,noreferrer'
+        );
+      });
+      document.getElementById('copyVoucherBtn').addEventListener('click', () => {
+        if (activeVoucher) copyText(voucherText(activeVoucher), 'Bon copié !');
+      });
+
+      // Modale Suppression
+      const closeDel = () => document.getElementById('deleteModal').classList.remove('open');
+      document.getElementById('closeDeleteBtn').addEventListener('click', closeDel);
+      document.getElementById('cancelDeleteBtn').addEventListener('click', closeDel);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        expenses = expenses.filter(e => e.id !== pendingDeleteId);
+        writeLS(STORE_DATA, expenses);
+        refreshAll();
+        closeDel();
+        showToast('Dépense supprimée.', 'info');
+      });
+
+      // Modale Remise à zéro
+      const closeRes = () => document.getElementById('resetModal').classList.remove('open');
+      document.getElementById('closeResetBtn').addEventListener('click', closeRes);
+      document.getElementById('cancelResetBtn').addEventListener('click', closeRes);
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        expenses = [];
+        writeLS(STORE_DATA, expenses);
+        refreshAll();
+        closeRes();
+        showToast('Toutes les dépenses ont été effacées.', 'success');
+      });
+
+      // Modale PIN action
+      document.getElementById('closePinActionBtn').addEventListener('click', () => {
+        document.getElementById('pinActionModal').classList.remove('open');
+      });
+      document.getElementById('pinActionForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const h = await hashSecret(document.getElementById('pinActionInput').value.trim());
+        if (h === localStorage.getItem(STORE_PIN)) {
+          document.getElementById('pinActionModal').classList.remove('open');
+          if (typeof pendingPinCallback === 'function') {
+            const fn = pendingPinCallback;
+            pendingPinCallback = null;
+            fn();
+          }
+        } else {
+          showToast('Code PIN incorrect.', 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
